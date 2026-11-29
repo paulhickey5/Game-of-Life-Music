@@ -29,7 +29,7 @@ def draw(savefile, shape):
     plt.ion()
     fig, ax = plt.subplots()
     ax.set_axis_off()
-    im = ax.imshow(start_grid, vmin=0, vmax=1, 
+    im = ax.imshow(start_grid.T, vmin=0, vmax=1, 
                    cmap=ListedColormap(['whitesmoke', 'black']))
 
     def save_drawing():
@@ -39,10 +39,10 @@ def draw(savefile, shape):
         print(f"Saved as {fname}")
     
     def onClick(event):
-        y = round(event.xdata)
-        x = round(event.ydata)
+        x = round(event.xdata)
+        y = round(event.ydata)
         start_grid[x,y] = not start_grid[x,y]
-        im.set_data(start_grid)
+        im.set_data(start_grid.T)
         # im.autoscale() # this fixes colors if empty
 
     def onKey(event):
