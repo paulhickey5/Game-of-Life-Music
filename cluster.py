@@ -7,12 +7,10 @@ import scipy as sci
 import random
 
 class Critter:
-    next_id = 0
-    def __init__(self, points, dist):
-        self.points = points
+    def __init__(self, points:np.ndarray, dist:int):
+        self.points = np.array(points)
         self.size = len(points)
         self.dist = dist
-        self.color = None
         self.centroid = np.mean(points, axis=0)
         self.min = np.min(points, axis=0)
         self.max = np.max(points, axis=0)
@@ -20,14 +18,28 @@ class Critter:
         self.form = np.full(self.shape, False)
         self.form[tuple((points - self.min).T)] = True
 
-    def newCritter(parent):
-        pass
+        self.color = None
+        self.instrument = None
 
-    def inheritCritter(crit):
-        pass
+    last_id = 0
+    @classmethod
+    def newID(cls):
+        cls.last_id += 1
+        return cls.last_id
+
+
+    def newCritter(self, parent:Critter):
+        self.parent = parent
+        self.id = self.newID()
+
+    def inheritCritter(self, crit:Critter):
+        self.parent = crit.parent
+        self.id = crit.id
+        self.color = crit.color
+        self.instrument = crit.instrument
 
 class CritterList:
-    def __init__(self, children, distances, points, threshold=2):
+    def __init__(self, children:np.ndarray, distances:np.ndarray, points:np.ndarray, threshold=2):
         self.children = children
         self.distances = distances
         self.points = points
@@ -67,7 +79,7 @@ class CritterList:
 
 
 # TODO make clist from grid and match new critters to old ones
-def cluster_grid(grid, prevCrits = None):
+def cluster_grid(grid:np.ndarray, prevCrits = None):
     points = np.argwhere(grid)
 
     if len(points) >= 2:
@@ -86,10 +98,10 @@ def cluster_grid(grid, prevCrits = None):
         return crits
 
     # remove duplicate critters
-    parents = prevCrits.query(crits.centroids, return_distance=False)
+    parents = prevCrits.kdtree.query(crits.centroids, return_distance=False).flatten()
     sort = np.argsort([cr.size for cr in clist])
 
-    _, indices = np.unique(parents[sort])
+    _, indices = np.unique(parents[sort], return_index=True)
     inherits = np.full(parents.shape, False)
     inherits[indices] = True
     pastList = prevCrits.critters
