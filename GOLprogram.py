@@ -10,25 +10,27 @@
 # Date: <TODO>
 
 
-import sys
-import cluster as cl
 from __future__ import annotations
+
+import sys
+import numpy as np
+import cluster as cl
 from music21 import *
 
 C_MIDI = 60  #middle C in midi notation
 QUARTERS_PER_MEASURE = 4   # 4/4 time
 NUM_MEASURES = 2
 total_quarters = QUARTERS_PER_MEASURE * NUM_MEASURES
-ql = total_quarters / len(cl.critters)     #quarter length for each note in the triad
 
 # Take clustered critters and build a chord for each critter, then add to a stream
 def build_chords_from_clusters(clusters):
     stream1 = stream.Stream()
     stream1.append(meter.TimeSignature('4/4'))
+    ql = total_quarters / len(clusters.critters)  # quarter length for each chord
 
     for crit in clusters.critters:
         # Use the minimum pitch of the critter as the root of the chord
-        root = C_MIDI + int(crit.min[0]) # C_MIDI + min x value
+        root = C_MIDI + int(crit.min[0]) # C_MIDI + min row (y) value
         stream1.append(build_triad(root, ql))
 
     return stream1
@@ -39,7 +41,6 @@ def build_triad(root, ql):
     return chord.Chord([root, root + 4, root + 7], quarterLength=ql)
 
 def main():
-    k = key.Key('C')
     grid = np.zeros((20, 20), dtype=bool)
     grid[1, 2] = grid[2, 3] = grid[3, 1] = grid[3, 2] = grid[3, 3] = True  # glider
     grid[10, 10:13] = True                                                 # blinker

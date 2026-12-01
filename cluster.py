@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -89,21 +91,21 @@ def cluster_grid(grid:np.ndarray, prevCrits = None):
                                                     n_clusters=None)
         cmodel.fit(points)
         crits = CritterList(cmodel.children_, cmodel.distances_, points)
-    elif len(points == 1): crits = CritterList(None, None, points)
+    elif len(points) == 1: crits = CritterList(None, None, points)
     else: return None
 
     clist = crits.critters
-    if prevCrits == None:
+    if prevCrits is None:
         [crit.newCritter(None) for crit in clist]
         return crits
 
     # remove duplicate critters
     parents = prevCrits.kdtree.query(crits.centroids, return_distance=False).flatten()
-    sort = np.argsort([cr.size for cr in clist])
+    sort = np.argsort([cr.size for cr in clist])[::-1]  # largest first
 
     _, indices = np.unique(parents[sort], return_index=True)
     inherits = np.full(parents.shape, False)
-    inherits[indices] = True
+    inherits[sort[indices]] = True
     pastList = prevCrits.critters
 
     for i, crit in enumerate(clist):
