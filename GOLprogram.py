@@ -10,8 +10,6 @@
 # Date: <TODO>
 
 
-from __future__ import annotations
-
 import sys
 import numpy as np
 import cluster as cl
@@ -35,6 +33,25 @@ def build_chords_from_clusters(clusters):
 
     return stream1
 
+# bottom range: C3
+# top range: C6
+# height: 22 height (3 octaves)
+def assessGrid(grid):
+    listOfNotes = []
+    for x in range(grid.shape[1]):
+        top = None
+        bottom = None
+        for y in range(grid.shape[0]):
+            if grid[y, x]:
+                if top is None:
+                    top = y
+                bottom = y
+        if top is not None:
+            listOfNotes.append([x,top])
+            if bottom != top:
+                listOfNotes.append([x,bottom])
+    return listOfNotes
+
 # Given an integer representing a pitch in midi notation, build up a major triad
 # with that pitch as the root.
 def build_triad(root, ql):
@@ -42,8 +59,13 @@ def build_triad(root, ql):
 
 def main():
     grid = np.zeros((20, 20), dtype=bool)
+    # [F, F, T]
+    # [T, F, T]
+    # [F, T, T]
     grid[1, 2] = grid[2, 3] = grid[3, 1] = grid[3, 2] = grid[3, 3] = True  # glider
-    grid[10, 10:13] = True                                                 # blinker
+    grid[10, 10:13] = True            
+    assessGrid(grid)                   
+    #melody = buildNotes()                  # blinker
     clusters = cl.cluster_grid(grid)
     stream1 = build_chords_from_clusters(clusters)
 
