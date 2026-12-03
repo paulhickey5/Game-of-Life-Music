@@ -12,7 +12,12 @@ sentence capturing that file’s purpose in the overall project.
 implemented it.
 
 # Algorithm overview:
-1. Advance one step in the Game of Life.  Each step is 2 measures.  y position denotes pitch.
-2. Form clusters across all the activated cells. 
-3. For each cluster of cells left to right in x position, we play intervals corresponding to the
-bottom and top cells of each vertical slice of the cluster, moving left to right across the cluster.
+1. Advance one step in the Game of Life on an n x n grid.  Each step corresponds to 2 measures of
+duration in the output piece.
+2. Within the grid snapshot representing a step in the Game of Life, the y coordinate of a cell denotes
+pitch across n notes of a predetermined scale (higher y position is higher pitch), with each row of cells
+all having the same pitch.  x position denotes time: so each column of cells is 2/n of a measure.
+3. Form clusters across all the activated cells via agglomerative (heirarchical) clustering.  Assign
+instruments to each cluster depending on cluster size and overall pitch.
+4. For each cluster of cells left to right across grid, we capture the bottommost and topmost cells within
+each column intersecting the cluster as a musical interval, moving left to right across the cluster.
