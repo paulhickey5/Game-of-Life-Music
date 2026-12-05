@@ -1,16 +1,13 @@
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 import sklearn as sk
-import scipy as sci
-import random
 
 class Critter:
     def __init__(self, points:np.ndarray, dist:int):
-        self.points = np.array(points)
+        self.points = np.array(points, dtype=int)  # Each point is (row, column).
         self.size = len(points)
         self.dist = dist
         self.centroid = np.mean(points, axis=0)
@@ -41,7 +38,8 @@ class Critter:
         self.instrument = crit.instrument
 
 class CritterList:
-    def __init__(self, children:np.ndarray, distances:np.ndarray, points:np.ndarray, threshold=2):
+    def __init__(self, children:np.ndarray, distances:np.ndarray, points:np.ndarray, # old default was threshold=2 (Manhattan).
+                 threshold=1):
         self.children = children
         self.distances = distances
         self.points = points
@@ -54,8 +52,9 @@ class CritterList:
             [self.critters.append(Critter([point], 0)) for point in self.points]
 
         self.centroids = [cr.centroid for cr in self.critters]
-        self.kdtree = sk.neighbors.KDTree(self.centroids, metric='l1')
-
+        # Keep Manhattan centroid distance for inheritance
+        # old version was self.kdtree = sk.neighbors.KDTree(self.centroids, metric='l1')
+        self.kdtree = KDTree(self.centroids, metric='l1') if self.centroids else None
 
     # make_critters makes a ~random ordered list of critters from an agglomerative clusteing tree
     # childs: children array from agglomerative clustering
@@ -66,12 +65,11 @@ class CritterList:
         elif self.distances[idx] <= self.threshold: 
             self.critters.append(Critter(self._getpoints(node), ldist))
         else:
-            # randomizes tree traversal order
-            kids = self.children[idx][::random.choice([1,-1])]
+            # no longer uses random tree order
+            kids = self.children[idx]
             self._make_critters(self.distances[idx], ldist, kids[0])
             self._make_critters(ldist, rdist, kids[1])
         
-    
     def _getpoints(self, node):
         if node >= self.npoints:
             kids = self.children[node - self.npoints]
@@ -79,26 +77,26 @@ class CritterList:
         else:
             return [self.points[node]]
 
-
 # TODO make clist from grid and match new critters to old ones
 def cluster_grid(grid:np.ndarray, prevCrits = None):
     points = np.argwhere(grid)
 
     if len(points) >= 2:
-        cmodel = sk.cluster.AgglomerativeClustering(metric='l1', 
+        # Chebyshev <= 1 groups precisely the eight-neighbor connected cells.
+        cmodel = AgglomerativeClustering(metric='chebyshev', 
                                                     linkage='single',
                                                     distance_threshold=0,
                                                     n_clusters=None)
         cmodel.fit(points)
         crits = CritterList(cmodel.children_, cmodel.distances_, points)
     elif len(points) == 1: crits = CritterList(None, None, points)
-    else: return None
+    else: return None 
 
     clist = crits.critters
     if prevCrits is None:
         [crit.newCritter(None) for crit in clist]
         return crits
-
+        
     # remove duplicate critters
     parents = prevCrits.kdtree.query(crits.centroids, return_distance=False).flatten()
     sort = np.argsort([cr.size for cr in clist])[::-1]  # largest first
