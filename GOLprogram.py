@@ -210,6 +210,21 @@ def write_musicxml(events, path, generations, bpm):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('-i','--input',type=Path,help='Saved NumPy grid (row,column)')
+    parser.add_argument('--legacy-grid',action='store_true',help='Transpose grid saved by OLD draw.py')
+    parser.add_argument('-g','--generations',type=int,default=40,help='Audible snapshots including initial grid')
+    parser.add_argument('--scale',choices=SCALES,default='dorian')
+    parser.add_argument('--root',type=int,default=50,help='Lowest MIDI pitch; default D3')
+    parser.add_argument('--bpm',type=float,default=96)
+    parser.add_argument('--weights',type=float,nargs=3,default=(.5,.35,.15),metavar=('IOU','PROX','SIZE'))
+    parser.add_argument('--sigma',type=float,default=2)
+    parser.add_argument('--min-score',type=float,default=.25)
+    parser.add_argument('-m','--midi',action='store_true',help='Write MIDI (also the default)')
+    parser.add_argument('-s','--sheet',action='store_true',help='Write MusicXML (requires music21)')
+    parser.add_argument('--text',action='store_true',help='Print note events instead of default MIDI')
+    parser.add_argument('-o','--output',type=Path,help='Output basename or explicit .midi/.mid/.xml path')
+    args = parser.parse_args()
     if args.input:
         grid = np.load(args.input,allow_pickle=False)
         if args.legacy_grid:
