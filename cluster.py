@@ -4,6 +4,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 import sklearn as sk
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.neighbors import KDTree
 
 class Critter:
     def __init__(self, points:np.ndarray, dist:int):
