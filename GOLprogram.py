@@ -40,7 +40,7 @@ class NoteEvent:
     pitch: int
     start: Fraction  # Absolute quarter-note offset, not seconds.
     end: Fraction
-    crittexr_id: int
+    critter_id: int
 
 
 def make_row_pitches(height, root=48, scale='major'):
