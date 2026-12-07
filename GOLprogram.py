@@ -216,7 +216,7 @@ def main():
     parser.add_argument('-i','--input',type=Path,help='Saved NumPy grid (row,column)')
     parser.add_argument('--legacy-grid',action='store_true',help='Transpose grid saved by OLD draw.py')
     parser.add_argument('-g','--generations',type=int,default=40,help='Audible snapshots including initial grid')
-    parser.add_argument('--scale',choices=SCALES,default='dorian')
+    parser.add_argument('--scale',choices=SCALES,default='lydian')
     parser.add_argument('--root',type=int,default=50,help='Lowest MIDI pitch; default D3')
     parser.add_argument('--bpm',type=float,default=96)
     parser.add_argument('--weights',type=float,nargs=3,default=(.5,.35,.15),metavar=('IOU','PROX','SIZE'))
