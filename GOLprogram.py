@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import lcm
 from pathlib import Path
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.neighbors import KDTree
 import numpy as np
 import mido
 import cluster as cl
