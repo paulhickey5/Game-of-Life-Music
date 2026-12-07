@@ -41,6 +41,8 @@ class NoteEvent:
     start: Fraction  # Absolute quarter-note offset, not seconds.
     end: Fraction
     critter_id: int
+    instrument: int = 0
+    velocity: int = 64
 
 
 def make_row_pitches(height, root=48, scale='major'):
@@ -55,6 +57,35 @@ def make_row_pitches(height, root=48, scale='major'):
         raise ValueError('Grid too tall for this scale/root: pitch exceeds MIDI 127')
     return ascending[::-1]
 
+def assign_instrument(critter, row_pitches):
+    # assign instruments to critters based on size of critter and the average of the pitches in the critter
+    # returns integer corresponding to MIDI instrument
+    avg_pitch = np.mean([
+        row_pitches[y]
+        for y, x in critter.points
+    ])
+    size = critter.size
+    if avg_pitch >= 72:
+        if size <= 5:
+            return 8     # Celesta
+        elif size <= 15:
+            return 73    # Flute
+        else:
+            return 40    # Violin
+    elif avg_pitch >= 60:
+        if size <= 5:
+            return 12    # Marimba
+        elif size <= 15:
+            return 71    # Clarinet
+        else:
+            return 48    # String ensemble
+    else:
+        if size <= 5:
+            return 46    # Harp
+        elif size <= 15:
+            return 42    # Cello
+        else:
+            return 60    # French horn
 
 def assessGrid(critter):
     # replaces whole-grid extrema with separate extrema for each critter.
@@ -67,15 +98,15 @@ def assessGrid(critter):
     return result
 
 
-def buildNotes(listOfNotes, ql, generation, row_pitches, critter_id):
+def buildNotes(listOfNotes, ql, generation, row_pitches, critter_id, instrument=0):
     # Replacement append-based buildNotes: each tuple contains
     # the ORIGINAL column index, so intervening blank columns stay silent.
-    # ql is the duration of ONE column, not a whole beat unless width == 8.
+    # ql is the duration of 1 column, not a whole beat unless width == 8.
     events = []
     for x, top, bottom in listOfNotes:
         start = generation * total_quarters + x * ql
         for pitch in sorted({row_pitches[top], row_pitches[bottom]}):
-            events.append(NoteEvent(pitch, start, start + ql, critter_id))
+            events.append(NoteEvent(pitch, start, start + ql, critter_id, instrument))
     return events
 
 
@@ -88,7 +119,7 @@ def build_chords_from_clusters(clusters, generation, grid_width, row_pitches):
         return events
     for critter in clusters.critters:
         events.extend(buildNotes(assessGrid(critter), duration, generation,
-                                 row_pitches, critter.id))
+                                 row_pitches, critter.id, critter.instrument))
     return events
 
 
@@ -137,9 +168,14 @@ def generate_music(start_grid, generations=40, root=48, scale='major'):
     events = []
     for g, grid in enumerate(states):
         clusters = cl.cluster_grid(grid, previous)
+        # assign instruments to newly formed critters
+        # Existing critters retain their inherited instrument.
+        if clusters is not None:
+            for critter in clusters.critters:
+                if critter.instrument is None:
+                    critter.instrument = assign_instrument(critter, row_pitches)
         history.append(clusters)
-        events.extend(build_chords_from_clusters(clusters,g,width,row_pitches))
-        # None after an empty grid resets the old inheritance algorithm naturally.
+        events.extend(build_chords_from_clusters(clusters, g, width, row_pitches))
         previous = clusters
     return states, history, tie_adjacent_notes(events)
 
@@ -219,9 +255,6 @@ def main():
     parser.add_argument('--scale',choices=SCALES,default='lydian')
     parser.add_argument('--root',type=int,default=50,help='Lowest MIDI pitch; default D3')
     parser.add_argument('--bpm',type=float,default=96)
-    parser.add_argument('--weights',type=float,nargs=3,default=(.5,.35,.15),metavar=('IOU','PROX','SIZE'))
-    parser.add_argument('--sigma',type=float,default=2)
-    parser.add_argument('--min-score',type=float,default=.25)
     parser.add_argument('-m','--midi',action='store_true',help='Write MIDI (also the default)')
     parser.add_argument('-s','--sheet',action='store_true',help='Write MusicXML (requires music21)')
     parser.add_argument('--text',action='store_true',help='Print note events instead of default MIDI')
