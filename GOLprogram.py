@@ -278,7 +278,7 @@ def main():
     output = args.output or Path('out')
     if args.midi or not (args.sheet or args.text):
         path = output if output.suffix.lower() in ('.mid','.midi') else output.with_suffix('.midi')
-        # write_midi(events,path,states[0].shape[1],args.generations,args.bpm)
+        write_midi(events,path,states[0].shape[1],args.generations,args.bpm)
         print(f'Wrote {path}')
     if args.sheet:
         path = output if output.suffix.lower()=='.xml' else output.with_suffix('.xml')
