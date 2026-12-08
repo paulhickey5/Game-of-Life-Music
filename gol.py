@@ -35,14 +35,8 @@ class GOL:
             raise ValueError("numsteps must be a nonnegative integer")
         for _ in range(numsteps):
             self.step()
-            if not np.any(self.states[-1]): # end early if empty grid
+            # end early if empty grid or the state is the same
+            if np.array_equal(self.states[-1], self.states[-2]) or not (np.any(self.states[-1])): 
                 break
         return self.states
 
-# Original notebook simulation method (replaced above):
-# def simulate(self, numsteps=50):
-#     edge = 'wrap' if self.torus else 'constant'
-#     curr_state = self.states[-1]
-#     neibrs = sci.ndimage.convolve(curr_state.astype(int), self.kernel, mode=edge)
-#     next_state = np.logical_or(neibrs == 3, np.logical_and(neibrs == 2, curr_state))
-#     self.states = np.append(self.states, next_state[np.newaxis,:,:], axis=0)
