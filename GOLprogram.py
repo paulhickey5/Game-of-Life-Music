@@ -10,14 +10,14 @@
 # Date: December 2026
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import lcm
 from pathlib import Path
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.neighbors import KDTree
 import numpy as np
-# import mido
+from music21 import stream, note, meter, tempo, instrument
 import cluster as cl
 from gol import GOL
 import golPrint
@@ -104,10 +104,10 @@ def tie_adjacent_notes(events):
     # A gap or a new identity prevents a tie.
     merged = []
     for event in sorted(events, key=lambda e: (e.critter_id, e.pitch, e.start, e.end)):
-        if (merged and merged[-1].critter_id == event.critter_id and
-                merged[-1].pitch == event.pitch and event.start <= merged[-1].end):
+        if (merged and merged[-1].critter_id == event.critter_id and merged[-1].instrument == event.instrument
+            and merged[-1].pitch == event.pitch and event.start <= merged[-1].end):
             last = merged[-1]
-            merged[-1] = NoteEvent(last.pitch, last.start, max(last.end,event.end), last.critter_id)
+            merged[-1] = replace(last, end=max(last.end, event.end))
         else:
             merged.append(event)
     return sorted(merged, key=lambda e: (e.start,e.pitch,e.critter_id))
@@ -120,9 +120,10 @@ def piano_events(events):
     # Identity-aware events remain available separately for future orchestration.
     merged = []
     for event in sorted(events, key=lambda e: (e.pitch,e.start,e.end,e.critter_id)):
-        if merged and merged[-1].pitch == event.pitch and event.start < merged[-1].end:
+        if (merged and merged[-1].critter_id == event.critter_id and merged[-1].instrument == event.instrument
+            and merged[-1].pitch == event.pitch and event.start <= merged[-1].end):
             last = merged[-1]
-            merged[-1] = NoteEvent(last.pitch,last.start,max(last.end,event.end),last.critter_id)
+            merged[-1] = replace(last, end=max(last.end, event.end))
         else:
             merged.append(event)
     return sorted(merged, key=lambda e: (e.start,e.pitch))
@@ -205,8 +206,6 @@ def buildMelodies(parts, critList, g, grid):
                 if lastLow is not None:
                     lastLow.quarterLength += qlength
     return
-
-
 
 
 def write_musicxml(events, path, generations, bpm):

@@ -20,10 +20,10 @@ PLUCKED = [
     m21.instrument.AcousticBass,
     m21.instrument.AcousticGuitar,
     m21.instrument.Banjo,
-    m21.instrument.Mandolin
+    m21.instrument.Koto
 ]
 ORCHSTR = [
-    m21.instrument.Bass,
+    m21.instrument.Contrabass,
     m21.instrument.Violoncello,
     m21.instrument.Viola,
     m21.instrument.Violin
@@ -43,7 +43,6 @@ AIRY = [
 
 # Unpitched Percussion
 ONESHOT = [
-    m21.instrument.Gong,
     m21.instrument.BassDrum,
     m21.instrument.CrashCymbals,
     m21.instrument.Cowbell,
