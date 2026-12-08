@@ -2,7 +2,7 @@ import numpy as np
 import sklearn as sk
 import instAssignments as inst
 import random
-
+GRIDHEIGHT = None
 
 class Critter:
     def __init__(self, points:np.ndarray):
@@ -18,23 +18,35 @@ class Critter:
         self.color = None
         self.instrument = None
 
+    def makeMelody(self):
+        localPoints = self.points - self.min
+        xs = localPoints[:, 1]
+        ys = localPoints[:, 0]
+
+        unique_x, inverse_idx = np.unique(xs, return_inverse=True)
+        highs = np.array([np.min(ys[inverse_idx == i]) for i in unique_x],dtype=int)
+        lows = np.array([np.max(ys[inverse_idx == i]) for i in unique_x],dtype=int)
+        return highs, lows
+
     last_id = 0
     @classmethod
     def newID(cls):
         cls.last_id += 1
         return cls.last_id
 
-
+    # Assign new instrument, color, id to critter without a parent
     def newCritter(self):
         self.unpitched = False
         self.id = self.newID()
         self._newPitchedInst()
         self.color = random.random()
 
+    # Inherit some properties (id, color, instrument) from a parent critter
     def inheritCritter(self, crit:Critter):
         self.id = crit.id
         self.color = crit.color
         self.instrument = crit.instrument
+        self.unpitched = crit.unpitched
         if (not self.unpitched) and np.array_equal(self.form, crit.form):
             self.unpitched = True
             self._newUnpitched()
@@ -52,7 +64,7 @@ class Critter:
         width = self.shape[1]
         density = self.size / (height * width)
         whRatio = width / height
-        pitch = self.centroid[0] / 60 # TODO: find grid height
+        pitch = 1 - (self.centroid[0] / GRIDHEIGHT)
         if whRatio == 1: # pitched percussion
             if density < 0.5:
                 instArr = inst.PIANOISH
@@ -69,7 +81,7 @@ class Critter:
             else:
                 instArr = inst.AIRY
 
-        index = round(pitch * len(instArr))
+        index = int(pitch * len(instArr))
         self.instrument = instArr[index]()
 
     
@@ -79,7 +91,7 @@ class Critter:
         height = self.shape[0]
         width = self.shape[1]
         whRatio = width / height
-        pitch = self.centroid[0] / 60 # TODO: find grid height
+        pitch = 1 - self.centroid[0] / GRIDHEIGHT
         if whRatio == 1: # One hit Instruments
             instArr = inst.ONESHOT
             self.oneShot=True
@@ -90,7 +102,7 @@ class Critter:
             instArr = inst.AUXPERC
             self.oneShot=False
 
-        index = round(pitch * len(instArr))
+        index = int(pitch * len(instArr))
         self.upInst = instArr[index]()
 
 
@@ -129,7 +141,8 @@ class CritterList:
 # TODO make clist from grid and match new critters to old ones
 def cluster_grid(grid:np.ndarray, prevCrits = None):
     points = np.argwhere(grid)
-
+    global GRIDHEIGHT
+    GRIDHEIGHT = grid.shape[0]
     if len(points) >= 1:
         crits = CritterList(points)
     else: return None

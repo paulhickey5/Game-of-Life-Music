@@ -35,6 +35,8 @@ class GOL:
             raise ValueError("numsteps must be a nonnegative integer")
         for _ in range(numsteps):
             self.step()
+            if not np.any(self.states[-1]): # end early if empty grid
+                break
         return self.states
 
 # Original notebook simulation method (replaced above):
