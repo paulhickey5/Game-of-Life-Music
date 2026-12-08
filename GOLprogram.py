@@ -10,14 +10,14 @@
 # Date: December 2026
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import lcm
 from pathlib import Path
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.neighbors import KDTree
 import numpy as np
-# import mido
+from music21 import stream, note, meter, tempo, instrument
 import cluster as cl
 from gol import GOL
 import golPrint
@@ -130,10 +130,10 @@ def tie_adjacent_notes(events):
     # A gap or a new identity prevents a tie.
     merged = []
     for event in sorted(events, key=lambda e: (e.critter_id, e.pitch, e.start, e.end)):
-        if (merged and merged[-1].critter_id == event.critter_id and
-                merged[-1].pitch == event.pitch and event.start <= merged[-1].end):
+        if (merged and merged[-1].critter_id == event.critter_id and merged[-1].instrument == event.instrument
+            and merged[-1].pitch == event.pitch and event.start <= merged[-1].end):
             last = merged[-1]
-            merged[-1] = NoteEvent(last.pitch, last.start, max(last.end,event.end), last.critter_id)
+            merged[-1] = replace(last, end=max(last.end, event.end))
         else:
             merged.append(event)
     return sorted(merged, key=lambda e: (e.start,e.pitch,e.critter_id))
@@ -146,9 +146,10 @@ def piano_events(events):
     # Identity-aware events remain available separately for future orchestration.
     merged = []
     for event in sorted(events, key=lambda e: (e.pitch,e.start,e.end,e.critter_id)):
-        if merged and merged[-1].pitch == event.pitch and event.start < merged[-1].end:
+        if (merged and merged[-1].critter_id == event.critter_id and merged[-1].instrument == event.instrument
+            and merged[-1].pitch == event.pitch and event.start <= merged[-1].end):
             last = merged[-1]
-            merged[-1] = NoteEvent(last.pitch,last.start,max(last.end,event.end),last.critter_id)
+            merged[-1] = replace(last, end=max(last.end, event.end))
         else:
             merged.append(event)
     return sorted(merged, key=lambda e: (e.start,e.pitch))
@@ -181,39 +182,39 @@ def generate_music(start_grid, generations=40, root=48, scale='major'):
     return states, history, tie_adjacent_notes(events)
 
 
-# def write_midi(events, path, grid_width, generations, bpm=96):
-#     # Choose ticks per quarter divisible by grid width, so even quintuplets
-#     # and other unusual subdivisions land on exact integer MIDI ticks.
-#     ppq = lcm(480, grid_width)
-#     if ppq > 32767:
-#         raise ValueError('Grid width requires more than the MIDI PPQ limit; choose another width')
-#     if not 4 <= bpm <= 1000 or not np.isfinite(bpm):
-#         raise ValueError('BPM must be between 4 and 1000')
-#     midi = mido.MidiFile(type=0, ticks_per_beat=ppq)
-#     track = midi.add_track('Game of Life - piano')
-#     track.append(mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(bpm)))
-#     track.append(mido.MetaMessage('time_signature',numerator=4,denominator=4))
-#     track.append(mido.Message('program_change',program=0,channel=0))
-#     timeline = []
-#     for e in piano_events(events):
-#         start, end = e.start*ppq, e.end*ppq
-#         if start.denominator != 1 or end.denominator != 1:
-#             raise ValueError('Note offset not representable at selected PPQ')
-#         timeline.extend([(int(start),1,e.pitch),(int(end),0,e.pitch)])
-#     # At a shared tick, release old notes before attacking new ones.
-#     # Constant velocity 64: no dynamic mapping or extra voices in Stage 1.
-#     previous_tick = 0
-#     for tick, on, pitch in sorted(timeline):
-#         track.append(mido.Message('note_on' if on else 'note_off', channel=0,
-#                                   note=pitch, velocity=64 if on else 0,
-#                                   time=tick-previous_tick))
-#         previous_tick = tick
-#     # Preserve trailing silence and fully empty generations in the file timeline.
-#     final_tick = generations*total_quarters*ppq
-#     if previous_tick > final_tick:
-#         raise ValueError('Note extends beyond requested timeline')
-#     track.append(mido.MetaMessage('end_of_track',time=final_tick-previous_tick))
-#     midi.save(path)
+def write_midi(events, path, grid_width, generations, bpm=96):
+    score = stream.Score()
+    score.atSoundingPitch = True
+    # determine which instruments occur in the composition
+    programs = sorted({e.instrument for e in events})
+    if not programs:
+        programs = [0]
+    for program in programs:
+        # create a separate musical part for each instrument
+        part = stream.Part()
+        part.atSoundingPitch = True
+        inst = instrument.instrumentFromMidiProgram(program)
+        part.insert(0, inst)
+        part.insert(0, meter.TimeSignature('4/4'))
+        part.insert(0, tempo.MetronomeMark(number=bpm))
+        # select notes belonging to this instrument
+        instrument_events = [
+            e for e in events
+            if e.instrument == program
+        ]
+        # prevent overlapping unisons on same instrument
+        instrument_events = piano_events(instrument_events)
+        for e in instrument_events:
+            n = note.Note()
+            n.pitch.midi = e.pitch
+            n.quarterLength = e.end - e.start
+            n.volume.velocity = getattr(e, "velocity", 64)
+            part.insert(e.start, n)
+        total_duration = generations * total_quarters
+        last_end = max((e.end for e in instrument_events), default=Fraction(0))
+        if last_end < total_duration: part.insert(last_end, note.Rest(quarterLength=total_duration - last_end))
+        score.insert(0, part)
+    score.write('midi', fp=str(path))
 
 
 def write_musicxml(events, path, generations, bpm):
