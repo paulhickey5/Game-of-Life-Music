@@ -5,18 +5,22 @@ import random
 
 
 class Critter:
-    def __init__(self, points:np.ndarray):
-        self.points = np.array(points, dtype=int).reshape(-1,2)
+    def __init__(self, points: np.ndarray, grid_height):
+        self.points = np.array(points, dtype=int).reshape(-1, 2)
         self.size = len(self.points)
         self.centroid = np.mean(self.points, axis=0)
         self.min = np.min(self.points, axis=0)
         self.max = np.max(self.points, axis=0)
-        self.shape = [1,1] + self.max - self.min
+        self.shape = [1, 1] + self.max - self.min
         self.form = np.full(self.shape, False)
         self.form[tuple((self.points - self.min).T)] = True
-
+        self.grid_height = grid_height
+        
         self.color = None
         self.instrument = None
+        self.unpitched = False
+        self.upInst = None
+        self.oneShot = False
 
     last_id = 0
     @classmethod
@@ -31,18 +35,36 @@ class Critter:
         self._newPitchedInst()
         self.color = random.random()
 
-    def inheritCritter(self, crit:Critter):
+    def inheritCritter(self, crit: Critter):
         self.id = crit.id
         self.color = crit.color
         self.instrument = crit.instrument
-        if (not self.unpitched) and np.array_equal(self.form, crit.form):
+        # if critter retains its shape use percussion
+        if np.array_equal(self.form, crit.form):
             self.unpitched = True
-            self._newUnpitched()
+            if crit.unpitched:
+                # retain the previous percussion instrument.
+                self.upInst = crit.upInst
+                self.oneShot = crit.oneShot
+            else:
+                # assign a new percussion instrument
+                self._newUnpitched()
         else:
+            # Return to the original pitched instrument
             self.unpitched = False
+            self.upInst = None
+            self.oneShot = False
 
 
-    # Assign instrument based on properties of critter:
+def _instrumentIndex(self, instArr):
+    # normalize vertical position to [0, 1].
+    # 0 = bottom of grid, 1 = top of grid
+    relative_pitch = 1 - (self.centroid[0] / max(self.grid_height - 1, 1))
+    relative_pitch = np.clip(relative_pitch, 0, 1)
+    return int(round(relative_pitch * (len(instArr) - 1)))
+
+    
+    # assign instrument based on properties of critter:
     # Properties: global height -> bassy vs high
     #             width/height  -> string, percussion, wind/brass
     #             density       -> subcategory of type
@@ -52,7 +74,6 @@ class Critter:
         width = self.shape[1]
         density = self.size / (height * width)
         whRatio = width / height
-        pitch = self.centroid[0] / 60 # TODO: find grid height
         if whRatio == 1: # pitched percussion
             if density < 0.5:
                 instArr = inst.PIANOISH
@@ -69,7 +90,7 @@ class Critter:
             else:
                 instArr = inst.AIRY
 
-        index = round(pitch * len(instArr))
+        index = self._instrumentIndex(instArr)
         self.instrument = instArr[index]()
 
     
@@ -79,7 +100,6 @@ class Critter:
         height = self.shape[0]
         width = self.shape[1]
         whRatio = width / height
-        pitch = self.centroid[0] / 60 # TODO: find grid height
         if whRatio == 1: # One hit Instruments
             instArr = inst.ONESHOT
             self.oneShot=True
@@ -90,18 +110,21 @@ class Critter:
             instArr = inst.AUXPERC
             self.oneShot=False
 
-        index = round(pitch * len(instArr))
+        index = self._instrumentIndex(instArr)
         self.upInst = instArr[index]()
 
 
 class CritterList:
     def __init__(self, points:np.ndarray, threshold=2):
         self.points = points
+        self.grid_height = grid_height
         self.threshold = threshold
         self.npoints = len(points)
         self._make_critters()
         self.centroids = np.array([cr.centroid for cr in self.critters])
-        self.kdtree = sk.neighbors.KDTree(self.centroids)
+        self.kdtree = (sk.neighbors.KDTree(self.centroids)
+            if len(self.centroids) > 0
+            else None)
     
 
     # make_critters makes a ~random ordered list of critters from an
@@ -111,20 +134,21 @@ class CritterList:
     # dist: distances array from agglometative clustering
     def _make_critters(self):
         if self.npoints == 0:
-                    self.critters = None
-                    return
-        elif self.npoints == 1:
-            [self.critters.append(Critter([point], 0)) for point in self.points]
+            self.critters = []
             return
-        
-        cmodel = sk.cluster.AgglomerativeClustering(metric='chebyshev', 
-                                                    linkage='single', 
-                                                    distance_threshold=2, #threshold is exclusive
-                                                    n_clusters=None)
+        elif self.npoints == 1:
+            self.critters = [Critter(self.points, self.grid_height)]
+            return
+        cmodel = sk.cluster.AgglomerativeClustering(
+            metric='chebyshev',
+            linkage='single',
+            distance_threshold=self.threshold,
+            n_clusters=None)
         labels = cmodel.fit_predict(self.points)
-
-        indices = [np.argwhere(labels == i) for i in range(labels.max() + 1)]
-        self.critters = np.array([Critter(self.points[idx]) for idx in indices])
+        self.critters = [
+            Critter(self.points[labels == i],
+                self.grid_height)
+            for i in range(labels.max() + 1)]
 
 # TODO make clist from grid and match new critters to old ones
 def cluster_grid(grid:np.ndarray, prevCrits = None):
@@ -134,7 +158,7 @@ def cluster_grid(grid:np.ndarray, prevCrits = None):
         crits = CritterList(points)
     else: return None
 
-    clist = crits.critters
+    crits = CritterList(points, grid.shape[0])
     if prevCrits is None:
         [crit.newCritter() for crit in clist]
         return crits
