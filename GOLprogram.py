@@ -17,9 +17,10 @@ from pathlib import Path
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.neighbors import KDTree
 import numpy as np
-import mido
+# import mido
 import cluster as cl
 from gol import GOL
+import golPrint
 
 C_MIDI = 60
 QUARTERS_PER_MEASURE = 4
@@ -180,39 +181,39 @@ def generate_music(start_grid, generations=40, root=48, scale='major'):
     return states, history, tie_adjacent_notes(events)
 
 
-def write_midi(events, path, grid_width, generations, bpm=96):
-    # Choose ticks per quarter divisible by grid width, so even quintuplets
-    # and other unusual subdivisions land on exact integer MIDI ticks.
-    ppq = lcm(480, grid_width)
-    if ppq > 32767:
-        raise ValueError('Grid width requires more than the MIDI PPQ limit; choose another width')
-    if not 4 <= bpm <= 1000 or not np.isfinite(bpm):
-        raise ValueError('BPM must be between 4 and 1000')
-    midi = mido.MidiFile(type=0, ticks_per_beat=ppq)
-    track = midi.add_track('Game of Life - piano')
-    track.append(mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(bpm)))
-    track.append(mido.MetaMessage('time_signature',numerator=4,denominator=4))
-    track.append(mido.Message('program_change',program=0,channel=0))
-    timeline = []
-    for e in piano_events(events):
-        start, end = e.start*ppq, e.end*ppq
-        if start.denominator != 1 or end.denominator != 1:
-            raise ValueError('Note offset not representable at selected PPQ')
-        timeline.extend([(int(start),1,e.pitch),(int(end),0,e.pitch)])
-    # At a shared tick, release old notes before attacking new ones.
-    # Constant velocity 64: no dynamic mapping or extra voices in Stage 1.
-    previous_tick = 0
-    for tick, on, pitch in sorted(timeline):
-        track.append(mido.Message('note_on' if on else 'note_off', channel=0,
-                                  note=pitch, velocity=64 if on else 0,
-                                  time=tick-previous_tick))
-        previous_tick = tick
-    # Preserve trailing silence and fully empty generations in the file timeline.
-    final_tick = generations*total_quarters*ppq
-    if previous_tick > final_tick:
-        raise ValueError('Note extends beyond requested timeline')
-    track.append(mido.MetaMessage('end_of_track',time=final_tick-previous_tick))
-    midi.save(path)
+# def write_midi(events, path, grid_width, generations, bpm=96):
+#     # Choose ticks per quarter divisible by grid width, so even quintuplets
+#     # and other unusual subdivisions land on exact integer MIDI ticks.
+#     ppq = lcm(480, grid_width)
+#     if ppq > 32767:
+#         raise ValueError('Grid width requires more than the MIDI PPQ limit; choose another width')
+#     if not 4 <= bpm <= 1000 or not np.isfinite(bpm):
+#         raise ValueError('BPM must be between 4 and 1000')
+#     midi = mido.MidiFile(type=0, ticks_per_beat=ppq)
+#     track = midi.add_track('Game of Life - piano')
+#     track.append(mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(bpm)))
+#     track.append(mido.MetaMessage('time_signature',numerator=4,denominator=4))
+#     track.append(mido.Message('program_change',program=0,channel=0))
+#     timeline = []
+#     for e in piano_events(events):
+#         start, end = e.start*ppq, e.end*ppq
+#         if start.denominator != 1 or end.denominator != 1:
+#             raise ValueError('Note offset not representable at selected PPQ')
+#         timeline.extend([(int(start),1,e.pitch),(int(end),0,e.pitch)])
+#     # At a shared tick, release old notes before attacking new ones.
+#     # Constant velocity 64: no dynamic mapping or extra voices in Stage 1.
+#     previous_tick = 0
+#     for tick, on, pitch in sorted(timeline):
+#         track.append(mido.Message('note_on' if on else 'note_off', channel=0,
+#                                   note=pitch, velocity=64 if on else 0,
+#                                   time=tick-previous_tick))
+#         previous_tick = tick
+#     # Preserve trailing silence and fully empty generations in the file timeline.
+#     final_tick = generations*total_quarters*ppq
+#     if previous_tick > final_tick:
+#         raise ValueError('Note extends beyond requested timeline')
+#     track.append(mido.MetaMessage('end_of_track',time=final_tick-previous_tick))
+#     midi.save(path)
 
 
 def write_musicxml(events, path, generations, bpm):
@@ -257,6 +258,7 @@ def main():
     parser.add_argument('--bpm',type=float,default=96)
     parser.add_argument('-m','--midi',action='store_true',help='Write MIDI (also the default)')
     parser.add_argument('-s','--sheet',action='store_true',help='Write MusicXML (requires music21)')
+    parser.add_argument('--gif',action='store_true',help='Make Gif of simulation')
     parser.add_argument('--text',action='store_true',help='Print note events instead of default MIDI')
     parser.add_argument('-o','--output',type=Path,help='Output basename or explicit .midi/.mid/.xml path')
     args = parser.parse_args()
@@ -275,7 +277,7 @@ def main():
     output = args.output or Path('out')
     if args.midi or not (args.sheet or args.text):
         path = output if output.suffix.lower() in ('.mid','.midi') else output.with_suffix('.midi')
-        write_midi(events,path,states[0].shape[1],args.generations,args.bpm)
+        # write_midi(events,path,states[0].shape[1],args.generations,args.bpm)
         print(f'Wrote {path}')
     if args.sheet:
         path = output if output.suffix.lower()=='.xml' else output.with_suffix('.xml')
@@ -284,6 +286,9 @@ def main():
     if args.text:
         for event in events:
             print(event)
+    if args.gif:
+        path = output if output.suffix.lower()=='.gif' else output.with_suffix('.gif')
+        golPrint.printGif(history, states, path)
     print(f'{args.generations} snapshots, {len(events)} identity-aware note events, '
           f'{args.generations*total_quarters} quarter notes')
 

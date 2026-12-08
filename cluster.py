@@ -51,7 +51,7 @@ class Critter:
         width = self.shape[1]
         density = self.size / (height * width)
         whRatio = width / height
-        pitch = self.centroid[0] / 22 # TODO: find grid height
+        pitch = self.centroid[0] / 60 # TODO: find grid height
         if whRatio == 1: # pitched percussion
             if density < 0.5:
                 instArr = inst.PIANOISH
@@ -78,7 +78,7 @@ class Critter:
         height = self.shape[0]
         width = self.shape[1]
         whRatio = width / height
-        pitch = self.centroid[0] / 22 # TODO: find grid height
+        pitch = self.centroid[0] / 60 # TODO: find grid height
         if whRatio == 1: # One hit Instruments
             instArr = inst.ONESHOT
             self.oneShot=True
@@ -140,18 +140,22 @@ def cluster_grid(grid:np.ndarray, prevCrits = None):
 
     # Separate critters that inherit from a parent versus newly created ones
     parents = prevCrits.kdtree.query(crits.centroids, return_distance=False).flatten()
-    sort = np.argsort([cr.size for cr in clist])
-
-    _, indices = np.unique(parents[sort], return_index=True)
-    inherits = np.full(parents.shape, False)
-    inherits[indices] = True
     pastList = prevCrits.critters
+    order = np.argsort([cr.size for cr in clist])[::-1] #Descending size order
+
+    inherits = np.zeros(len(clist), dtype=bool) #boolean mask for crits with parents
+    claimed_parents = set()
+
+    for idx in order:
+        parent_idx = parents[idx]
+        if parent_idx not in claimed_parents:
+            claimed_parents.add(parent_idx)
+            inherits[idx] = True
 
     for i, crit in enumerate(clist):
         if inherits[i]:
             crit.inheritCritter(pastList[parents[i]])
         else:
             crit.newCritter()
-
     return crits
 
