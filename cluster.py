@@ -32,13 +32,14 @@ class Critter:
         self.color = random.random()
 
     def inheritCritter(self, crit:Critter):
-        self.unpitched = False
         self.id = crit.id
         self.color = crit.color
         self.instrument = crit.instrument
-        if np.array_equal(self.form, crit.form):
+        if (not self.unpitched) and np.array_equal(self.form, crit.form):
             self.unpitched = True
             self._newUnpitched()
+        else:
+            self.unpitched = False
 
 
     # Assign instrument based on properties of critter:
