@@ -5,8 +5,7 @@
 4. A list of the different code files that together make up your project and, for each file, a single
 sentence capturing that file’s purpose in the overall project.
 5. A paragraph giving a high-level summary of your overall compositional approach.
-(Optional) any additional interesting details you’d like to share about your approach or how you
-implemented it.
+(Optional) any additional interesting details you’d like to share about your approach or how you implemented it.
 
 # Game-of-Life-Music
 Sonification of the Game of Life
@@ -20,9 +19,9 @@ Patrice Pinardo, ppinar01 [TODO, who submits]
 GOLprogram.py is the main file that generates our music. 
 It is able to take in:
 
+    -m/--midi: the main argument to write out a MIDI file
+    -s/--sheet: the main argument to write out a XML file
     -i/--input <file>: loads a grid saved by supporting file, draw.py
-    --legacy-grid: flips a grid saved by the old draw.py (needs -i)
-    [TODO: what is legacy?]
     -g/--generations (the default being 40)
     --scale: you can choose what scale you'd like the piece in (ex: major, 
     dorian, lydian, pentatonic, minor_pentatonic or chromatic)
@@ -34,7 +33,8 @@ It is able to take in:
 
 # Code Files
     - GOLprogram.py: The main program that takes the Game of Life grid and
-     translates each frame into notes, writes the result as MIDI and sheet music (MusicXML) or text.
+     translates each frame into notes, writes the result as MIDI and sheet 
+     music (MusicXML) or text.
     - gol.py: The Game of Life simulation itself that advances the grid one 
     generation at a time and keeping every step.
     - cluster.py: Groups nearby live cells into "critters" using hierarchical 
@@ -48,15 +48,15 @@ It is able to take in:
     (piano-like, plucked, etc.) that cluster.py chooses from.
     - requirements.txt: The Python packages needed to run the project 
     (numpy, scipy, scikit-learn, mido, matplotlib).
-    
+
 
 # Algorithm overview:
-1. Advance one step in the Game of Life on an n x n grid.  Each step corresponds to 2 measures of
-duration in the output piece.
+1. Advance one step in the Game of Life. Each step corresponds to 1 measure of duration in the output piece.
 2. Within the grid snapshot representing a step in the Game of Life, the y coordinate of a cell denotes
 pitch across n notes of a predetermined scale (higher y position is higher pitch), with each row of cells
 all having the same pitch.  x position denotes time: so each column of cells is 2/n of a measure.
-3. Form clusters across all the activated cells via agglomerative (heirarchical) clustering.  Assign
-instruments to each cluster depending on cluster size and overall pitch.
+3. Form clusters across all the activated cells via agglomerative (heirarchical) clustering.  Assign instruments to each cluster depending on cluster shape, density and height of the grid.
 4. For each cluster of cells left to right across grid, we capture the bottommost and topmost cells within
-each column intersecting the cluster as a musical interval, moving left to right across the cluster.
+each column intersecting the cluster as a musical interval, moving left to right across the cluster. Each cluster is played by 2 instruments,
+one instrument for either row (top or bottom.)
+
