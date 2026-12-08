@@ -11,8 +11,8 @@ sentence capturing that file’s purpose in the overall project.
 Sonification of the Game of Life
 
 # Project Group
-Paul Hickey, [TODO][TODO, who submits]
-Rowan Shigeno, [TODO][TODO, who submits]
+Paul Hickey, phicke03, [TODO, who submits]
+Rowan Shigeno, rshige01, [TODO, who submits]
 Patrice Pinardo, ppinar01 [TODO, who submits]
 
 # Command-Line Arguments
@@ -51,12 +51,16 @@ It is able to take in:
 
 
 # Algorithm overview:
-1. Advance one step in the Game of Life. Each step corresponds to 1 measure of duration in the output piece.
+1. Advance one step/ frame in the Game of Life. Each step corresponds to 1 measure of duration in the output piece.
 2. Within the grid snapshot representing a step in the Game of Life, the y coordinate of a cell denotes
 pitch across n notes of a predetermined scale (higher y position is higher pitch), with each row of cells
 all having the same pitch.  x position denotes time: so each column of cells is 2/n of a measure.
-3. Form clusters across all the activated cells via agglomerative (heirarchical) clustering.  Assign instruments to each cluster depending on cluster shape, density and height of the grid.
+3. Form clusters across all the activated cells via agglomerative (hierarchical) clustering.  Assign instruments to each cluster depending on cluster shape, density and height of the grid.
 4. For each cluster of cells left to right across grid, we capture the bottommost and topmost cells within
 each column intersecting the cluster as a musical interval, moving left to right across the cluster. Each cluster is played by 2 instruments,
 one instrument for either row (top or bottom.)
+
+# Additional Details
+1. Distance between two cells is caculated using Chebyshev distance.
+2) Distance between the two groups is the distance between their closest pair of cells.
 
