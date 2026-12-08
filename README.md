@@ -11,7 +11,7 @@ sentence capturing that file’s purpose in the overall project.
 Sonification of the Game of Life
 
 # Project Group
-Paul Hickey, [TODO][TODO, who submits]
+Paul Hickey, phicke03 [TODO, who submits]
 Rowan Shigeno, [TODO][TODO, who submits]
 Patrice Pinardo, ppinar01 [TODO, who submits]
 
@@ -23,9 +23,6 @@ It is able to take in:
     -s/--sheet: the main argument to write out a XML file
     -i/--input <file>: loads a grid saved by supporting file, draw.py
     -g/--generations (the default being 40)
-    --scale: you can choose what scale you'd like the piece in (ex: major, 
-    dorian, lydian, pentatonic, minor_pentatonic or chromatic)
-    --root: the lowest MIDI note (the default being 50 or D3)
     --bpm (the default being 96)
     --gif: which saves an animation of the simulation
     -o/--output <name>: to choose the output file name
@@ -54,9 +51,9 @@ It is able to take in:
 1. Advance one step in the Game of Life. Each step corresponds to 1 measure of duration in the output piece.
 2. Within the grid snapshot representing a step in the Game of Life, the y coordinate of a cell denotes
 pitch across n notes of a predetermined scale (higher y position is higher pitch), with each row of cells
-all having the same pitch.  x position denotes time: so each column of cells is 2/n of a measure.
-3. Form clusters across all the activated cells via agglomerative (heirarchical) clustering.  Assign instruments to each cluster depending on cluster shape, density and height of the grid.
-4. For each cluster of cells left to right across grid, we capture the bottommost and topmost cells within
-each column intersecting the cluster as a musical interval, moving left to right across the cluster. Each cluster is played by 2 instruments,
-one instrument for either row (top or bottom.)
+all having the same pitch. x position denotes time, which is relative to the ragion of space occupied by critters.
+This means a grid state with a small region of activated cells will play melodies slower than one with activated
+cells spread out horizontally.
+3. Form clusters across all the activated cells via agglomerative (heirarchical) clustering, such that all touching pixels (diagonal included) are in the same cluster. Assign instruments to each cluster depending on cluster shape, density, and height of the grid.
+4. For each cluster of cells left to right across grid, we create a 2 voice melody (of the same instrument) from the highest and lowest activated cells in that cluster at each vertical slice, which sonifies the countour of the cluster. This  moves left to right across the cluster.
 
