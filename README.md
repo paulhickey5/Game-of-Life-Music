@@ -1,6 +1,3 @@
-# Game-of-Life-Music
-Sonification of the Game of Life
-
 # Things to include in README:
 1. List the names and UTLNs of everyone in your final project group. Specifically call out the UTLN
 2. of the group member who submitted your code (so Richard can easily find it).
@@ -10,6 +7,48 @@ sentence capturing that file’s purpose in the overall project.
 5. A paragraph giving a high-level summary of your overall compositional approach.
 (Optional) any additional interesting details you’d like to share about your approach or how you
 implemented it.
+
+# Game-of-Life-Music
+Sonification of the Game of Life
+
+# Project Group
+Paul Hickey, [TODO][TODO, who submits]
+Rowan Shigeno, [TODO][TODO, who submits]
+Patrice Pinardo, ppinar01 [TODO, who submits]
+
+# Command-Line Arguments
+GOLprogram.py is the main file that generates our music. 
+It is able to take in:
+
+    -i/--input <file>: loads a grid saved by supporting file, draw.py
+    --legacy-grid: flips a grid saved by the old draw.py (needs -i)
+    [TODO: what is legacy?]
+    -g/--generations (the default being 40)
+    --scale: you can choose what scale you'd like the piece in (ex: major, 
+    dorian, lydian, pentatonic, minor_pentatonic or chromatic)
+    --root: the lowest MIDI note (the default being 50 or D3)
+    --bpm (the default being 96)
+    --gif: which saves an animation of the simulation
+    -o/--output <name>: to choose the output file name
+
+
+# Code Files
+    - GOLprogram.py: The main program that takes the Game of Life grid and
+     translates each frame into notes, writes the result as MIDI and sheet music (MusicXML) or text.
+    - gol.py: The Game of Life simulation itself that advances the grid one 
+    generation at a time and keeping every step.
+    - cluster.py: Groups nearby live cells into "critters" using hierarchical 
+    clustering, tracks each critter from one generation to the next, and picks 
+    an instrument family for it.
+    - draw.py: An interactive editor where users can click cells on and off to 
+    design a starting grid, they'd press w to save it as a .npy file.
+    - golPrint.py: Makes an animated GIF of the simulation and colors each 
+    critter so you can watch the clusters move.
+    - instAssignments.py: Lists of music21 instruments grouped into families 
+    (piano-like, plucked, etc.) that cluster.py chooses from.
+    - requirements.txt: The Python packages needed to run the project 
+    (numpy, scipy, scikit-learn, mido, matplotlib).
+    
 
 # Algorithm overview:
 1. Advance one step in the Game of Life on an n x n grid.  Each step corresponds to 2 measures of

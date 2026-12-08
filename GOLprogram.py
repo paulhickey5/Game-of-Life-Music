@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-# Purpose: <TODO>
+# Purpose: Sonifying the Game of Life
 #
 # To Do:
 # - Import cluster 
 # - Music21
 # - y axis, critter.min or centroid
 # 
-# Author(s): <TODO>
-# Date: <TODO>
+# Author(s): Paul Hickey, Rowan Shigeno, and Patrice Pinardo
+# Date: December 2026
 
 import argparse
 from dataclasses import dataclass
