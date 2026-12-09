@@ -135,8 +135,8 @@ def main():
     states, history, score = generate_music(grid,args.generations)
     output = args.output or Path('out')
     score.insert(0, m21.metadata.Metadata())
-    score.metadata.title = output
-    score.metadata.composer = "John H. Conway"
+    score.metadata.title = "A Plate of Critters"
+    score.metadata.composer = "Paul Hickey, Rowan Shigeno and Patrice Pinardo"
     score.insert(0, m21.tempo.MetronomeMark(number=int(args.bpm)))
     score.makeMeasures(inPlace = True, meterStream=m21.meter.TimeSignature('4/4'))
     score.makeRests(fillGaps=True, inPlace=True)
