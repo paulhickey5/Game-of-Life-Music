@@ -87,7 +87,7 @@ def buildMelodies(parts, critList, g, grid):
         highpart, lowpart = parts[critter.instrument]
         # offset (in quarter notes) to the start of this melody in the piece
         offset = g * 4  + qlength * (critter.min[1]-xMin)
-
+        print(critter.instrument.instrumentName, g, offset)
         # append notes to the critter's parts
         lastHigh = None
         lastLow = None
@@ -120,7 +120,7 @@ def main():
     parser.add_argument('-m','--midi',action='store_true',help='Write MIDI (also the default)')
     parser.add_argument('-s','--sheet',action='store_true',help='Write MusicXML (requires music21)')
     parser.add_argument('--gif',action='store_true',help='Make Gif of simulation')
-    parser.add_argument('--text',action='store_true',help='Print note events instead of default MIDI')
+    parser.add_argument('-t','--text',action='store_true',help='Print Music21 Text Representation')
     parser.add_argument('-o','--output',type=Path,help='Output basename or explicit .midi/.mid/.xml path')
     args = parser.parse_args()
     if args.input:
@@ -138,8 +138,8 @@ def main():
     score.metadata.title = output
     score.metadata.composer = "John H. Conway"
     score.insert(0, m21.tempo.MetronomeMark(number=int(args.bpm)))
+    score.makeMeasures(inPlace = True, meterStream=m21.meter.TimeSignature('4/4'))
     score.makeRests(fillGaps=True, inPlace=True)
-    score.makeMeasures(inPlace = True)
 
     # Program argument handling
     if args.midi or not (args.sheet or args.text):
