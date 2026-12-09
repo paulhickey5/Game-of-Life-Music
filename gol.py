@@ -33,10 +33,13 @@ class GOL:
         # with numsteps=50 returns 51 snapshots.
         if not isinstance(numsteps, (int, np.integer)) or numsteps < 0:
             raise ValueError("numsteps must be a nonnegative integer")
+        if not np.any(self.states[-1]):
+            raise ValueError("the initial grid must contain living cells")
         for _ in range(numsteps):
             self.step()
             # end early if empty grid or the state is the same
             if np.array_equal(self.states[-1], self.states[-2]) or not (np.any(self.states[-1])): 
+                self.states.pop()
                 break
         return self.states
 
