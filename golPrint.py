@@ -26,9 +26,8 @@ def printGif(history, states, fname, bpm):
     seconds_per_frame = 240 / bpm
     fps = 1 / seconds_per_frame   # same as bpm / 240
 
-    ani = FuncAnimation(fig, update, frames=len(frames), blit=True,
-        interval=1000 * seconds_per_frame)
-    writer = PillowWriter(fps=fps)
-    ani.save(fname, writer=writer)
+    ani = FuncAnimation(fig, update, frames=len(frames), blit=True)
+    ani.save(fname, writer="pillow", fps=2)
+    ani.save(f"time-synced_{fname}", writer="pillow", fps=fps)
 
     plt.close(fig)

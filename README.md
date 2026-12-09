@@ -2,12 +2,12 @@
 Sonification of the Game of Life
 
 # Project Group
-Paul Hickey, phicke03, [SUBMITTER]
+Paul Hickey, phicke03, [CODE-SUBMITTER]
 Rowan Shigeno, rshige01
 Patrice Pinardo, ppinar01
 
 # Command-Line Arguments
-GOLprogram.py is the main file that generates our music. 
+project.py is the main file that generates our music. 
 It is able to take in:
 
     -m/--midi: to write out a MIDI file
@@ -19,8 +19,8 @@ It is able to take in:
     --gif: which saves an animation of the simulation
     -o/--output <name>: to choose the output file name
 
-You can run GOLprogram.py with a predrawn grid like below:
-python GOLprogram.py -i [npyFileName].npy -m -s
+You can run project.py with a predrawn grid like below:
+python project.py -i [npyFileName].npy -m -s
 
 You can also design your own starting grid by running
 python draw.py
@@ -28,8 +28,26 @@ python draw.py
 Click cells on the grid to turn them on and off, press w to be prompted for a 
 filename to save the grid as a numpy array (the convention is a .npy).
 
+# Known Warnings
+    musicxml.m21ToXml: WARNING: we are out of midi channels! help!
+    - This comes from having too many instruments/critters in one simulation.
+      Nothing really to do about this, and we haven't noticed an effect.
+    File "NAME" is corrupted (in MuseScore Studio)
+    - You can hit "Open Anyway". We think Music21 or MuseScore is putting some
+      measures in 0/1 time under the hood, and we don't know why.
+    
+# Example Usage:
+    Glider Collision (I like this one a lot)
+    python3 project.py -i grids/collision.npy -s -o coll --gif -g 50 --bpm 120 -m -s
+
+    BIG_PIECE: Glider Gun (first glider is tubular bells at measure 43)
+    python3 project.py -i grids/simkin_gun.npy -s -o simkin_gun --gif -g 180 --bpm 240 -m -s
+
+    Draw a Grid:
+    python3 draw.py -i grids/smiley.py
+
 # Code Files
-    - GOLprogram.py: The main program that takes the Game of Life grid and
+    - project.py: The main program that takes the Game of Life grid and
      translates each frame into notes, writes the result as MIDI and sheet 
      music (MusicXML) or text.
     - gol.py: The Game of Life simulation itself that advances the grid one 
@@ -44,6 +62,12 @@ filename to save the grid as a numpy array (the convention is a .npy).
     - instAssignments.py: Lists of music21 instruments grouped into families 
     (piano-like, plucked, etc.) that cluster.py chooses from.
 
+# Input Files (inside the grids directory)
+    acorn.npy - A famous Methuselah (lasts a while when given infinite space)
+    collision.npy - 2 symmetrical gliders headed towards each other
+    objects.npy - a few classic GoL "critters"
+    simkin_gun.npy - a small glider gun (takes a while to run)
+    smiley.npy - a little guy who makes a trippy animation
 
 # Algorithm overview:
 In sonifying the Game of Life, we simulate running through its frames given

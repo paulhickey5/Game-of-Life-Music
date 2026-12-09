@@ -4,6 +4,8 @@ import instAssignments as inst
 import random
 GRIDHEIGHT = None
 
+# Stores the properties and instrument of a single cluster/"critter" at one
+# frame of the GoL
 class Critter:
     def __init__(self, points:np.ndarray):
         self.points = np.array(points, dtype=int).reshape(-1,2)
@@ -18,6 +20,8 @@ class Critter:
         self.color = None
         self.instrument = None
 
+    # Returns two integer arrays of the maximum and minimum heights at each x
+    # coordinate of the critter
     def makeMelody(self):
         localPoints = self.points - self.min
         xs = localPoints[:, 1]
@@ -36,7 +40,6 @@ class Critter:
 
     # Assign new instrument, color, id to critter without a parent
     def newCritter(self):
-        self.unpitched = False
         self.id = self.newID()
         self._newPitchedInst()
         self.color = random.random()
@@ -46,12 +49,6 @@ class Critter:
         self.id = crit.id
         self.color = crit.color
         self.instrument = crit.instrument
-        self.unpitched = crit.unpitched
-        if (not self.unpitched) and np.array_equal(self.form, crit.form):
-            self.unpitched = True
-            self._newUnpitched()
-        else:
-            self.unpitched = False
 
 
     # Assign instrument based on properties of critter:
@@ -63,9 +60,8 @@ class Critter:
         height = self.shape[0]
         width = self.shape[1]
         density = self.size / (height * width)
-        print(density)
         whRatio = width / height
-        pitch = 1 - (self.centroid[0] / GRIDHEIGHT)
+        pitch = 1 - (self.centroid[0] / (GRIDHEIGHT))
         if whRatio == 1: # pitched percussion
             if density < 0.6:
                 instArr = inst.PITCHEDPERC
@@ -81,10 +77,14 @@ class Critter:
                 instArr = inst.AIRY
             else:
                 instArr = inst.BRASS
-
-        index = int(pitch * len(instArr))
+        if pitch == 1: # edge case with centroid at topmost pixel
+            index = -1
+        else:
+            index = int(pitch * len(instArr))
         self.instrument = instArr[index]()
 
+# Class represents all critters in a given frame, which is used for matching
+# critters between frames
 class CritterList:
     def __init__(self, points:np.ndarray, threshold=2):
         self.points = points
@@ -110,7 +110,7 @@ class CritterList:
         
         cmodel = sk.cluster.AgglomerativeClustering(metric='chebyshev', 
                                                     linkage='single', 
-                                                    distance_threshold=2, #threshold is exclusive
+                                                    distance_threshold=2, 
                                                     n_clusters=None)
         labels = cmodel.fit_predict(self.points)
 
