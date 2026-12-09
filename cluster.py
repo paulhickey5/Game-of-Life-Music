@@ -63,48 +63,27 @@ class Critter:
         height = self.shape[0]
         width = self.shape[1]
         density = self.size / (height * width)
+        print(density)
         whRatio = width / height
         pitch = 1 - (self.centroid[0] / GRIDHEIGHT)
         if whRatio == 1: # pitched percussion
-            if density < 0.5:
-                instArr = inst.PIANOISH
-            else:
+            if density < 0.6:
                 instArr = inst.PITCHEDPERC
+            else:
+                instArr = inst.PIANOISH
         elif whRatio > 1: # Strings
-            if density < 0.5:
+            if density < 0.6:
                 instArr = inst.PLUCKED
             else:
                 instArr = inst.ORCHSTR
         else: # Winds
-            if density < 0.5:
-                instArr = inst.BRASS
-            else:
+            if density < 0.6:
                 instArr = inst.AIRY
+            else:
+                instArr = inst.BRASS
 
         index = int(pitch * len(instArr))
         self.instrument = instArr[index]()
-
-    
-    # Assign unpitched instrument based on properties of critter:
-    def _newUnpitched(self):
-        # not sure which is height vs width and pitch
-        height = self.shape[0]
-        width = self.shape[1]
-        whRatio = width / height
-        pitch = 1 - self.centroid[0] / GRIDHEIGHT
-        if whRatio == 1: # One hit Instruments
-            instArr = inst.ONESHOT
-            self.oneShot=True
-        elif whRatio > 1: # Classical Percussion
-            instArr = inst.BANDPERC
-            self.oneShot=False
-        else: # Auxiliary/Latin Percussion
-            instArr = inst.AUXPERC
-            self.oneShot=False
-
-        index = int(pitch * len(instArr))
-        self.upInst = instArr[index]()
-
 
 class CritterList:
     def __init__(self, points:np.ndarray, threshold=2):

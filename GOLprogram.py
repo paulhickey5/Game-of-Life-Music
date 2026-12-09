@@ -87,7 +87,6 @@ def buildMelodies(parts, critList, g, grid):
         highpart, lowpart = parts[critter.instrument]
         # offset (in quarter notes) to the start of this melody in the piece
         offset = g * 4  + qlength * (critter.min[1]-xMin)
-        print(critter.instrument.instrumentName, g, offset)
         # append notes to the critter's parts
         lastHigh = None
         lastLow = None
