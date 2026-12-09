@@ -157,8 +157,7 @@ def main():
 
     if args.gif:
         path = output if output.suffix.lower()=='.gif' else output.with_suffix('.gif')
-        golPrint.printGif(history, states, path)
-
+        golPrint.printGif(history, states, path, args.bpm)
 
 if __name__ == '__main__':
     main()
