@@ -25,8 +25,8 @@ python GOLprogram.py -i [npyFileName].npy -m -s
 You can also design your own starting grid by running
 python draw.py
 
-Click cells on the grid to turn them on and off, press w and type a filename to save. 
-
+Click cells on the grid to turn them on and off, press w to be prompted for a 
+filename to save the grid to as a numpy array (the convention is a .npy).
 
 # Code Files
     - GOLprogram.py: The main program that takes the Game of Life grid and
@@ -47,5 +47,18 @@ Click cells on the grid to turn them on and off, press w and type a filename to 
 
 # Algorithm overview:
 In sonifying the Game of Life, we simulate running through its frames given
-a pre-saved grid. Advancing one step/ frame at a time, each step corresponds to 1 measure of duration in the output piece. In each grid, the y coordinate of a cell denotes pitch across n notes of a predetermined scale (higher y position is higher pitch). The x position denotes time, which is relative to the region of space occupied by critters. This means a grid state with a small region of activated cells will play melodies slower than one with activated
-cells spread out horizontally. Clusters are formed across all the activated cells via agglomerative (heirarchical) clustering, such that all touching pixels (diagonal included) are in the same cluster. Instruments are then assigned to each cluster depending on cluster shape, density, and height within the grid. For each cluster of cells left to right across grid, we create a 2 voice melody (of the same instrument) from the highest and lowest activated cells in that cluster at each vertical slice, which sonifies the countour of the cluster. This  moves left to right across the cluster.
+a pre-saved grid. Advancing one step/ frame at a time, each step corresponds
+to 1 measure of duration in the output piece. In each grid, the y coordinate
+of a cell denotes pitch across n notes of a C major scale (higher y position
+is higher pitch). The x position denotes time, which is relative to the region
+of space occupied by critters.
+This means a grid state with a small region of activated cells will play
+melodies slower than one with activated cells spread out horizontally.
+Clusters are formed across all the activated cells via agglomerative
+(heirarchical) clustering, such that all touching pixels (diagonal included)
+are in the same cluster. Instruments are then assigned to each cluster
+depending on cluster shape, density, and height within the grid.
+For each cluster of cells left to right across grid, we create a 2 voice melody
+(of the same instrument) from the highest and lowest activated cells in that
+cluster at each vertical slice, which sonifies the countour of the cluster.
+This moves left to right across the cluster.
