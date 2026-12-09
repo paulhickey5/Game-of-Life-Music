@@ -26,7 +26,7 @@ You can also design your own starting grid by running
 python draw.py
 
 Click cells on the grid to turn them on and off, press w to be prompted for a 
-filename to save the grid to as a numpy array (the convention is a .npy).
+filename to save the grid as a numpy array (the convention is a .npy).
 
 # Code Files
     - GOLprogram.py: The main program that takes the Game of Life grid and
