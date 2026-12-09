@@ -19,6 +19,14 @@ It is able to take in:
     --gif: which saves an animation of the simulation
     -o/--output <name>: to choose the output file name
 
+You can run GOLprogram.py with a predrawn grid like below:
+python GOLprogram.py -i [npyFileName].npy -m -s
+
+You can also design your own starting grid by running
+python draw.py
+
+Click cells on the grid to turn them on and off, press w and type a filename to save. 
+
 
 # Code Files
     - GOLprogram.py: The main program that takes the Game of Life grid and
@@ -35,8 +43,6 @@ It is able to take in:
     critter so you can watch the clusters move.
     - instAssignments.py: Lists of music21 instruments grouped into families 
     (piano-like, plucked, etc.) that cluster.py chooses from.
-    - requirements.txt: The Python packages needed to run the project 
-    (numpy, scipy, scikit-learn, mido, matplotlib).
 
 
 # Algorithm overview:
