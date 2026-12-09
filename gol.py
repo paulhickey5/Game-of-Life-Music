@@ -37,6 +37,7 @@ class GOL:
             self.step()
             # end early if empty grid or the state is the same
             if np.array_equal(self.states[-1], self.states[-2]) or not (np.any(self.states[-1])): 
+                self.states.pop()
                 break
         return self.states
 
